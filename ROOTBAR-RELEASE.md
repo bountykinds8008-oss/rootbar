@@ -2,7 +2,7 @@
 公開用ブランチ: rootbar-release
 変更対象: index.html（画像・CSS・予約試算を内包）
 既存 main の確認版は変更しない。公開後はこのブランチを更新する。
-Cloudflare Pages: framework None / production branch rootbar-release / build command mkdir -p dist && cp index.html dist/ / output dist. 無料枠・利用規約を確認し、GitHub連携後に公開。公開先URL確定後にGoogleマップ等を更新。
+Cloudflare Pages: framework None / production branch rootbar-release / build command mkdir -p dist && cp index.html rootbar-icon.svg rootbar.webmanifest dist/ / output dist. 無料枠・利用規約を確認し、GitHub連携後に公開。公開先URL確定後にGoogleマップ等を更新。
 ## 更新時の確認
 - 料金カード、料金表、プラン選択肢、JavaScriptの計算単価を同時に確認する。
 - 箱貸し 3〜12時間、14:00〜翌5:00。昼14〜18時6000円/h、通常夜9000円/h、金土祝前日夜12000円/h。スタッフ昼2500円/h、夜3500円/h。通常清掃とゴミ処分込み、飲食物持込可。
@@ -13,3 +13,5 @@ Cloudflare Pages: framework None / production branch rootbar-release / build com
 - 営業利用のモニター上映権、飲食営業許可・施設利用条件、掲載写真・著名人に関する記載を確認する。
 ## 集客運用
 Googleマップ、スペースマーケット、インスタベース、貸切なびを優先。直接予約を主軸、外部掲載は成約手数料と規約を確認し価格を設定する。掲載審査・本人確認・口座登録は店舗管理者の操作が必要。予約台帳の一元管理と空き枠同期を次の改善とする。
+
+- ホーム画面アイコン: rootbar-icon.svg、rootbar.webmanifest。Chromeのホーム画面追加を利用。ネイティブアプリ・オフライン対応は未実装。
