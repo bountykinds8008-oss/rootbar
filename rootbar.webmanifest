@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "ROOT BAR 中目黒",
+  "short_name": "ROOT BAR",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#151916",
+  "theme_color": "#182019",
+  "icons": [
+    {
+      "src": "/rootbar-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
