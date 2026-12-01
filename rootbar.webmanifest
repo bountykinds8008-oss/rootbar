@@ -10,10 +10,10 @@
   "theme_color": "#182019",
   "icons": [
     {
-      "src": "/rootbar-icon.svg?v=3",
-      "sizes": "192x192 512x512 any",
+      "src": "/rootbar-icon.svg?v=4",
+      "sizes": "512x512 any",
       "type": "image/svg+xml",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
