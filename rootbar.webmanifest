@@ -10,8 +10,8 @@
   "theme_color": "#182019",
   "icons": [
     {
-      "src": "/rootbar-icon.svg?v=2",
-      "sizes": "any",
+      "src": "/rootbar-icon.svg?v=3",
+      "sizes": "192x192 512x512 any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
