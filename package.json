@@ -1,0 +1,7 @@
+{
+  "name": "rootbar-site",
+  "private": true,
+  "dependencies": {
+    "@vercel/functions": "^3.0.0"
+  }
+}
