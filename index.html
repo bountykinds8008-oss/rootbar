@@ -387,7 +387,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offs
 <footer class="wrap">
   <p>ROOT BAR ／ 〒153-0051 東京都目黒区上目黒2-25-13 2F ／ TEL 03-3794-4086</p>
   <p>© <span id="y"></span> ROOT BAR</p>
-</footer>
+<p><small>サイト改善のため、閲覧と予約関連の操作を集計しています。フォームの入力内容は集計に送りません。</small></p></footer>
 
 <nav class="dock" aria-label="予約">
   <a href="#plans">プランを見る</a>
@@ -395,5 +395,78 @@ a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offs
 </nav>
 
 <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+
+<script>
+(function(){
+  const page='home', form=page==='form';
+  const q=new URLSearchParams(location.search);
+  const qa=q.get('rb_test')==='1';
+  if(!['rootbar.pages.dev','rootbar.vercel.app'].includes(location.hostname))return;
+  if(!qa && (navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack==='1'))return;
+  const byId=id=>document.getElementById(id);
+  const sources=['instagram','google_maps','google_ads','google','line','x','jmty','rootbar_day','rootbar_night','rootbar_vercel'];
+  let source=q.get('utm_source');
+  if(!sources.includes(source))source='other';
+  const internal=source.startsWith('rootbar_') || (form && document.referrer.startsWith('https://rootbar.vercel.app/'));
+  const key=qa?'rbQA':'rbLast';
+  let memory=0;
+  function touch(){
+    let last=memory;
+    try{last=Number(sessionStorage.getItem(key))||last;sessionStorage.setItem(key,String(Date.now()))}catch{}
+    memory=Date.now();
+    return memory-last>1800000;
+  }
+  const sent=new Set();
+  function count(event,slot='na'){
+    const label=event+slot;
+    if(sent.has(label))return;
+    sent.add(label);
+    touch();
+    fetch('https://rootbar.vercel.app/api/pulse',{
+      method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
+      headers:{'Content-Type':'text/plain'},
+      body:[qa?'qa':'live',page,event,slot,source].join('|')
+    }).catch(()=>{});
+  }
+  function visible(){
+    if(document.visibilityState!=='visible')return;
+    document.removeEventListener('visibilitychange',visible);
+    count(touch() && !internal?'entry':'view');
+  }
+  document.addEventListener('visibilitychange',visible);
+  visible();
+  if(qa)document.querySelectorAll('a[href]').forEach(a=>{
+    if(['rootbar.pages.dev','rootbar.vercel.app'].includes(a.hostname) && !a.getAttribute('href').startsWith('#')){
+      const u=new URL(a.href);u.searchParams.set('rb_test','1');a.href=u.href;
+    }
+  });
+  const valid=()=>form && byId('date').value && !byId('error').textContent && byId('total').textContent!=='—';
+  const exclusive=()=>['rental','night'].includes(byId('plan').value) ||
+    (byId('plan').value!=='bar' && byId('private').value==='yes');
+  const slot=()=>form ? (valid() && exclusive() ? (+byId('start').value<18?'day':'night'):'na') : (page==='home'?'na':page);
+  document.addEventListener('click',e=>{
+    if(!e.isTrusted)return;
+    const a=e.target.closest('a[href]');
+    if(!a)return;
+    if(a.protocol==='tel:')count('phone',slot());
+    else if(['www.instagram.com','instagram.com'].includes(a.hostname))count('instagram',slot());
+    else if((!form && a.hostname==='rootbar.pages.dev') || (form && a.hash==='#reserve'))count('open',slot());
+  },true);
+  if(!form)return;
+  const booking=byId('form');
+  booking.addEventListener('change',e=>{
+    if(e.isTrusted && valid())count('quote',slot());
+  });
+  booking.addEventListener('submit',e=>{
+    if(e.isTrusted && valid() && !byId('result').hidden){
+      count('quote',slot());count('draft',slot());
+    }
+  });
+  const status=byId('copystatus');
+  new MutationObserver(()=>{
+    if(status.textContent.startsWith('コピーしました'))count('copy',slot());
+  }).observe(status,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 </body>
 </html>
