@@ -11,12 +11,20 @@ module.exports = async function pulse(req,res) {
   const end = code => { res.statusCode=code; res.end(); };
   const cache = getCache();
   const day = n => new Date(Date.now()+32400000-n*86400000).toISOString().slice(0,10);
-  const key = (bucket,d) => 'rootbar-v1-'+bucket+'-'+d;
+  const key = (bucket,d) => 'rootbar-v2-'+bucket+'-'+d;
   if (req.method==='GET') {
     const {report,qa} = req.query;
     if (typeof report==='string' && /^[0-7]$/.test(report)) {
       const d=day(+report), bucket=qa==='1'?'qa':'live';
-      const data=await cache.get(key(bucket,d));
+      // Separate writes for adjacent steps, such as quote and draft.
+      const actions=['entry','view','open','quote','draft','copy','phone','instagram'];
+      const parts=await Promise.all(actions.map(a=>cache.get(key(bucket,d)+'-'+a)));
+      const data=parts.filter(Boolean).reduce((out,part)=>{
+        if(!out)return part;
+        if(part.first<out.first)out.first=part.first;
+        Object.assign(out.counts,part.counts);
+        return out;
+      },null);
       console.log('RB_REPORT '+bucket+' '+d+' '+JSON.stringify(data||null));
     }
     return end(204);
@@ -32,7 +40,7 @@ module.exports = async function pulse(req,res) {
   const [bucket,page,event,slot,source]=str.split('|');
   if ((page==='form') !== (origin===origins[1])) return end(400);
   if (bucket==='live' && /bot|crawler|spider|preview|headless|lighthouse|facebookexternalhit|slurp/i.test(req.headers['user-agent']||'')) return end(204);
-  const d=day(0), k=key(bucket,d);
+  const d=day(0), k=key(bucket,d)+'-'+event;
   // Serialize concurrent requests in this instance. Different workers may race.
   const increment = async () => {
     const data=(await cache.get(k)) || {first:new Date().toISOString(),counts:{}};
